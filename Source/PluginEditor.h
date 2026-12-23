@@ -166,7 +166,7 @@ private:
     int meterChannels = 2;
 
     // Snapshot of the processor's readings, refreshed by the timer.
-    float outLufs = NAN, inLufs = NAN, lra = NAN, tp = -INFINITY, gr = 0.0f, suggested = NAN;
+    float outLufs = NAN, inLufs = NAN, lra = NAN, tp = -INFINITY, gr = 0.0f, grMax = 0.0f, suggested = NAN;
     float speechSec = 0.0f, measuredSec = 0.0f, matchDb = 0.0f, progLufs = NAN;
     bool integrated = false, showTrim = true, measuring = false, trimMoved = false, matchMoved = false, progSignal = false, resetPending = false;
 

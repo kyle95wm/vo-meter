@@ -843,9 +843,24 @@ void testLiveMeters()
         p->setPlayHead (stopped.get());
         process (*p, in);
         CHECK (r.takeGrPeak() > 3.0f, "gain reduction should show while limiting, even when stopped");
+        CHECK (r.maxGr.load() < 0.01f, "GR MAX should only measure while playing");
         const float out = juce::Decibels::gainToDecibels (r.takeOutPeak (0));
         CHECK (out <= -2.5f && out > -4.0f, "limited output peaked %.2f dBFS", out);
         p->setPlayHead (nullptr);
+
+        // GR MAX holds after the limiter lets go, until Reset Meter.
+        process (*p, in);
+        const float held = r.maxGr.load();
+        CHECK (held > 3.0f, "GR MAX read %.2f while limiting", held);
+        setParam (*p, VOMeterProcessor::matchId, 0.0f);
+        for (int i = 0; i < 5; ++i) process (*p, in);
+        r.takeGrPeak();
+        process (*p, in);
+        CHECK (r.takeGrPeak() < 0.1f, "the live gain reduction should have fallen back");
+        CHECK (r.maxGr.load() >= held, "GR MAX should hold (%.2f, was %.2f)", r.maxGr.load(), held);
+        p->requestMeterReset();
+        process (*p, in);
+        CHECK (r.maxGr.load() < 0.1f, "Reset Meter should clear GR MAX");
     }
 }
 
