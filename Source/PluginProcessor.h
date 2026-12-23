@@ -62,6 +62,7 @@ public:
         std::atomic<float> outProgramme { std::numeric_limits<float>::quiet_NaN() };
         std::atomic<float> lra { std::numeric_limits<float>::quiet_NaN() };
         std::atomic<float> maxTruePeak { -std::numeric_limits<float>::infinity() };
+        std::atomic<float> maxGr { 0.0f };           // most limiter gain reduction since reset, dB (positive)
         std::atomic<float> limiterGr { 0.0f };       // max over the last block, dB
         std::atomic<float> speechSeconds { 0.0f };
         std::atomic<float> measuredSeconds { 0.0f };

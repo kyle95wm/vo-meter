@@ -228,6 +228,7 @@ void VOMeterEditor::timerCallback()
     inLufs = r.inLoudness.load();
     lra = r.lra.load();
     tp = r.maxTruePeak.load();
+    grMax = r.maxGr.load();
     speechSec = r.speechSeconds.load();
     measuredSec = r.measuredSeconds.load();
     measuring = r.measuring.load();
@@ -262,7 +263,7 @@ void VOMeterEditor::timerCallback()
     if (resetPending)
     {
         outLufs = inLufs = lra = suggested = progLufs = NAN;
-        tp = -INFINITY; speechSec = measuredSec = 0.0f; trimMoved = matchMoved = false;
+        tp = -INFINITY; grMax = 0.0f; speechSec = measuredSec = 0.0f; trimMoved = matchMoved = false;
     }
 
     const float target = audioProcessor.apvts.getRawParameterValue (VOMeterProcessor::targetId)->load();
@@ -490,7 +491,7 @@ void VOMeterEditor::resized()
 // The meter strip: output sample peak per channel (dBFS, -60 to 0, with the
 // limiter's ceiling and a peak-hold line) and the limiter's gain reduction
 // (0 to 12 dB, growing down from the top). Numbers underneath: the max true
-// peak since Reset Meter, and the gain reduction right now.
+// peak and the most gain reduction since Reset Meter.
 void VOMeterEditor::drawMeters (juce::Graphics& g)
 {
     auto inner = meterPanel.reduced (10, 12);
@@ -576,5 +577,5 @@ void VOMeterEditor::drawMeters (juce::Graphics& g)
     const bool tpValid = std::isfinite (tp);
     const bool tpOver = tpValid && tp > vometer::kCeilingDbTP + 0.05f;
     line ("TP MAX", tpValid ? fmt (tp) : utf8 (kDash), tpOver ? brand::warn : (tpValid ? brand::textMain : brand::textDim));
-    line ("GR", gr > 0.05f ? "-" + fmt (gr) : juce::String ("0.0"), gr > 0.05f ? brand::warn : brand::textDim);
+    line ("GR MAX", grMax > 0.05f ? "-" + fmt (grMax) : juce::String ("0.0"), grMax > 0.05f ? brand::warn : brand::textDim);
 }

@@ -171,6 +171,7 @@ void VOMeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         programme.restartBlocks();
         trimMinSinceReset = matchMinSinceReset = 1.0e9f;
         trimMaxSinceReset = matchMaxSinceReset = -1.0e9f;
+        readings.maxGr.store (0.0f);
     }
 
     const bool measuring = hostIsPlaying();
@@ -260,7 +261,8 @@ void VOMeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
         dryPos = (dryPos + 1) % delayLen;
 
         limiter.processFrame (wet, numCh);
-        maxGr = std::max (maxGr, limiter.getReductionDb());
+        if (mix > 0.0f)   // bypassed: the limiter isn't in the output
+            maxGr = std::max (maxGr, limiter.getReductionDb());
 
         for (int ch = 0; ch < numCh; ++ch)
         {
@@ -297,6 +299,8 @@ void VOMeterProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     for (int ch = 0; ch < numCh; ++ch)
         raiseTo (readings.outPeak[ch], peaks[ch]);
     raiseTo (readings.grPeak, maxGr);
+    if (measuring)   // like the max true peak: only what was played or bounced
+        raiseTo (readings.maxGr, maxGr);
     readings.numChannels.store (numCh);
     readings.speechSeconds.store ((float) meter.speechSeconds());
     readings.measuredSeconds.store ((float) meter.measuredSeconds());
